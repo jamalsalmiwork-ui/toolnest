@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Free online tools to compress images, convert images to PDF and calculate percentages. Fast, simple and private.">
+<title>TOOLNEST - Free Online Tools</title>
+
+<style>
+:root {
+  --bg:#f5f7fb;
+  --card:#ffffff;
+  --text:#172033;
+  --muted:#718096;
+  --blue:#4169e1;
+  --border:#e7ebf2;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header {
+  background:#101827;
+  color:white;
+  padding:19px 6%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo {font-size:23px;font-weight:800;letter-spacing:1px}
+.logo span {color:#6c91ff}
+header small {color:#bdc8dc}
+.hero {
+  text-align:center;
+  padding:65px 18px 45px;
+  background:linear-gradient(135deg,#101827,#243c69);
+  color:white;
+}
+.hero h1 {font-size:36px;margin:0 0 15px}
+.hero p {color:#d2dbec;line-height:1.7}
+.search {
+  display:block;
+  max-width:450px;
+  width:90%;
+  margin:25px auto 0;
+  padding:15px;
+  border:0;
+  border-radius:10px;
+  font-size:15px;
+}
+.container {max-width:1050px;margin:auto;padding:35px 17px}
+.section-title {margin-bottom:20px}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:18px;
+}
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:23px;
+  transition:.2s;
+}
+.card:hover {
+  transform:translateY(-4px);
+  box-shadow:0 9px 25px #1b2b4610;
+}
+.tool-icon {font-size:32px}
+.card h3 {margin:13px 0 8px}
+.card p {color:var(--muted);font-size:14px;line-height:1.6}
+button,.button {
+  border:0;
+  background:var(--blue);
+  color:white;
+  padding:12px 18px;
+  border-radius:9px;
+  font-weight:bold;
+  cursor:pointer;
+  display:inline-block;
+  text-decoration:none;
+}
+button:hover,.button:hover {opacity:.88}
+.tool-panel {
+  display:none;
+  background:white;
+  border:1px solid var(--border);
+  padding:25px;
+  border-radius:15px;
+  margin-top:30px;
+}
+.tool-panel.active {display:block}
+input,select {
+  max-width:100%;
+  padding:12px;
+  border:1px solid #dce2ed;
+  border-radius:8px;
+  margin:9px 0;
+}
+input[type="file"] {width:100%;background:#f8faff}
+input[type="range"] {width:100%}
+.preview {
+  max-width:100%;
+  max-height:260px;
+  display:block;
+  margin:15px auto;
+  border-radius:10px;
+}
+.result {
+  background:#edf3ff;
+  padding:15px;
+  border-radius:10px;
+  margin:15px 0;
+  line-height:1.8;
+}
+footer {
+  text-align:center;
+  background:#101827;
+  color:#aebbd0;
+  padding:30px 15px;
+  margin-top:45px;
+  font-size:13px;
+}
+footer a {color:#aebfff}
+.hidden {display:none!important}
+.back {background:#64748b;margin-bottom:15px}
+small {color:var(--muted)}
+@media(max-width:600px) {
+ .hero h1 {font-size:29px}
+ header {padding:16px}
+ .container {padding:25px 14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">TOOL<span>NEST</span></div>
+  <small>Free Online Tools</small>
+</header>
+
+<section class="hero">
+  <h1>Simple Tools. Better Results.</h1>
+  <p>Free online tools to make your daily tasks easier.<br>
+  Fast, simple and easy to use.</p>
+  <input class="search" id="search"
+  placeholder="Search for a tool..."
+  oninput="searchTools()">
+</section>
+
+<main class="container">
+
+<h2 class="section-title">Explore Our Tools</h2>
+
+<div class="grid" id="toolGrid">
+
+<div class="card" data-name="image compressor compress photo">
+<div class="tool-icon">🖼️</div>
+<h3>Image Compressor</h3>
+<p>Reduce image file size while maintaining good quality.</p>
+<button onclick="openTool('compressor')">Use Tool</button>
+</div>
+
+<div class="card" data-name="image to pdf converter">
+<div class="tool-icon">📄</div>
+<h3>Image to PDF</h3>
+<p>Convert one or multiple images into a PDF document.</p>
+<button onclick="openTool('pdf')">Use Tool</button>
+</div>
+
+<div class="card" data-name="percentage calculator math">
+<div class="tool-icon">％</div>
+<h3>Percentage Calculator</h3>
+<p>Calculate percentages quickly and easily.</p>
+<button onclick="openTool('percentage')">Use Tool</button>
+</div>
+
+</div>
+
+<!-- IMAGE COMPRESSOR -->
+
+<section class="tool-panel" id="compressor">
+<button class="back" onclick="closeTools()">← Back</button>
+<h2>Image Compressor</h2>
+<p>Select an image, choose quality and download the compressed result.</p>
+
+<input type="file" id="compressFile" accept="image/*">
+
+<div id="compressOptions" class="hidden">
+<img id="compressPreview" class="preview">
+<label>Image quality: <strong id="qualityValue">75%</strong></label>
+<input type="range" id="quality" min="10" max="100" value="75">
+<br>
+<label>Output format:</label><br>
+<select id="format">
+<option value="image/jpeg">JPEG</option>
+<option value="image/webp">WebP</option>
+</select>
+<br>
+<button onclick="compressImage()">Compress Image</button>
+<div id="compressResult"></div>
+</div>
+</section>
+
+<!-- IMAGE TO PDF -->
+
+<section class="tool-panel" id="pdf">
+<button class="back" onclick="closeTools()">← Back</button>
+<h2>Image to PDF Converter</h2>
+<p>Select one or more images to create a PDF document.</p>
+<input type="file" id="pdfFiles" accept="image/*" multiple>
+<div id="pdfPreview"></div>
+<button onclick="convertPDF()">Convert to PDF</button>
+<div id="pdfResult"></div>
+</section>
+
+<!-- PERCENTAGE CALCULATOR -->
+
+<section class="tool-panel" id="percentage">
+<button class="back" onclick="closeTools()">← Back</button>
+<h2>Percentage Calculator</h2>
+<p>Calculate what percentage one number represents of another.</p>
+
+<label>What is the percentage?</label><br>
+<input type="number" id="percent" placeholder="Enter percentage">
+<br>
+<label>Of which number?</label><br>
+<input type="number" id="number" placeholder="Enter number">
+<br>
+<button onclick="calculatePercentage()">Calculate</button>
+<div id="percentageResult"></div>
+</section>
+
+</main>
+
+<footer>
+<div class="logo">TOOL<span>NEST</span></div>
+<p>Free online tools for everyone.</p>
+<p>Simple. Useful. Accessible.</p>
+<p>© <span id="year"></span> TOOLNEST. All rights reserved.</p>
+</footer>
+
+<script>
+document.getElementById("year").textContent =
+new Date().getFullYear();
+
+function openTool(id) {
+closeTools();
+document.getElementById(id).classList.add("active");
+document.getElementById(id).scrollIntoView({
+behavior:"smooth",block:"start"
+});
+}
+
+function closeTools() {
+document.querySelectorAll(".tool-panel")
+.forEach(p=>p.classList.remove("active"));
+}
+
+function searchTools() {
+const query=document.getElementById("search")
+.value.toLowerCase();
+
+document.querySelectorAll(".card").forEach(card=>{
+card.style.display =
+card.dataset.name.includes(query) ? "" : "none";
+});
+}
+
+// IMAGE COMPRESSOR
+
+const compressFile=document.getElementById("compressFile");
+
+compressFile.addEventListener("change",()=>{
+const file=compressFile.files[0];
+if(!file)return;
+
+if(!file.type.startsWith("image/")){
+alert("Please select a valid image.");
+return;
+}
+
+const url=URL.createObjectURL(file);
+document.getElementById("compressPreview").src=url;
+document.getElementById("compressOptions")
+.classList.remove("hidden");
+document.getElementById("compressResult").innerHTML="";
+});
+
+document.getElementById("quality")
+.addEventListener("input",e=>{
+document.getElementById("qualityValue")
+.textContent=e.target.value+"%";
+});
+
+function compressImage() {
+const file=compressFile.files[0];
+if(!file)return;
+
+const img=new Image();
+img.onload=()=>{
+const canvas=document.createElement("canvas");
+canvas.width=img.naturalWidth;
+canvas.height=img.naturalHeight;
+
+const ctx=canvas.getContext("2d");
+ctx.drawImage(img,0,0);
+
+const quality=
+Number(document.getElementById("quality").value)/100;
+
+const format=document.getElementById("format").value;
+
+canvas.toBlob(blob=>{
+if(!blob){
+alert("Compression failed.");
+return;
+}
+
+const oldSize=file.size;
+const newSize=blob.size;
+const saved=Math.max(0,(1-newSize/oldSize)*100);
+
+const url=URL.createObjectURL(blob);
+const ext=format==="image/webp"?"webp":"jpg";
+
+document.getElementById("compressResult").innerHTML=`
+<div class="result">
+<strong>Compression complete!</strong><br>
+Original: ${(oldSize/1024).toFixed(1)} KB<br>
+New size: ${(newSize/1024).toFixed(1)} KB<br>
+Size reduction: ${saved.toFixed(1)}%
+</div>
+<a class="button" href="${url}" download="toolnest-compressed.${ext}">
+Download Image
+</a>`;
+
+},format,quality);
+};
+img.onerror=()=>alert("Could not read this image.");
+img.src=URL.createObjectURL(file);
+}
+
+// IMAGE PREVIEW FOR PDF
+
+const pdfFiles=document.getElementById("pdfFiles");
+
+pdfFiles.addEventListener("change",()=>{
+const files=Array.from(pdfFiles.files);
+const preview=document.getElementById("pdfPreview");
+
+preview.innerHTML="";
+
+files.forEach(file=>{
+if(!file.type.startsWith("image/"))return;
+
+const img=document.createElement("img");
+img.className="preview";
+img.src=URL.createObjectURL(file);
+preview.appendChild(img);
+});
+});
+
+// PDF GENERATOR
+// Creates a simple multi-page PDF using JPEG images.
+
+const encoder=new TextEncoder();
+
+function bytes(value){
+return encoder.encode(value);
+}
+
+function joinBytes(parts){
+const total=parts.reduce((n,p)=>n+p.length,0);
+const result=new Uint8Array(total);
+let offset=0;
+for(const part of parts){
+result.set(part,offset);
+offset+=part.length;
+}
+return result;
+}
+
+function pdfBlob(images){
+const objects=[null];
+function add(value){
+objects.push(typeof value==="string"?bytes(value):value);
+return objects.length-1;
+}
+
+const pagesId=add("");
+const pageIds=[];
+
+images.forEach(image=>{
+const imageId=add(joinBytes([
+bytes(`<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.data.length} >>\nstream\n`),
+image.data,
+bytes("\nendstream")
+]));
+
+const pageW=595.28;
+const pageH=841.89;
+const margin=25;
+const scale=Math.min(
+(pageW-2*margin)/image.width,
+(pageH-2*margin)/image.height
+);
+const w=image.width*scale;
+const h=image.height*scale;
+const x=(pageW-w)/2;
+const y=(pageH-h)/2;
+
+const content=bytes(
+`q\n${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm\n/Im0 Do\nQ`
+);
+
+const contentId=add(joinBytes([
+bytes(`<< /Length ${content.length} >>\nstream\n`),
+content,
+bytes("\nendstream")
+]));
+
+const pageId=add(
+`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`
+);
+
+pageIds.push(pageId);
+});
+
+objects[pagesId]=bytes(
+`<< /Type /Pages /Kids [${pageIds.map(id=>id+" 0 R").join(" ")}] /Count ${pageIds.length} >>`
+);
+
+const catalogId=add(
+`<< /Type /Catalog /Pages ${pagesId} 0 R >>`
+);
+
+const parts=[bytes("%PDF-1.4\n")];
+const offsets=[0];
+let length=parts[0].length;
+
+for(let i=1;i<objects.length;i++){
+offsets[i]=length;
+const part=joinBytes([
+bytes(`${i} 0 obj\n`),
+objects[i],
+bytes("\nendobj\n")
+]);
+parts.push(part);
+length+=part.length;
+}
+
+const xrefOffset=length;
+let xref=`xref\n0 ${objects.length}\n`;
+xref+="0000000000 65535 f \n";
+
+for(let i=1;i<objects.length;i++){
+xref+=String(offsets[i]).padStart(10,"0")+" 00000 n \n";
+}
+
+xref+=`trailer\n<< /Size ${objects.length} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+
+parts.push(bytes(xref));
+
+return new Blob(parts,{type:"application/pdf"});
+}
+
+async function convertPDF(){
+const files=Array.from(pdfFiles.files)
+.filter(file=>file.type.startsWith("image/"));
+
+if(!files.length){
+alert("Please select at least one image.");
+return;
+}
+
+const button=document.querySelector("#pdf button:last-of-type");
+button.disabled=true;
+button.textContent="Creating PDF...";
+
+try{
+const images=[];
+
+for(const file of files){
+const bitmap=await createImageBitmap(file);
+const canvas=document.createElement("canvas");
+canvas.width=bitmap.width;
+canvas.height=bitmap.height;
+const ctx=canvas.getContext("2d");
+ctx.fillStyle="#ffffff";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.drawImage(bitmap,0,0);
+bitmap.close();
+
+const blob=await new Promise(resolve=>
+canvas.toBlob(resolve,"image/jpeg",0.88)
+);
+
+if(!blob)throw new Error("Image conversion failed.");
+
+const buffer=await blob.arrayBuffer();
+images.push({
+width:canvas.width,
+height:canvas.height,
+data:new Uint8Array(buffer)
+});
+}
+
+const pdf=pdfBlob(images);
+const url=URL.createObjectURL(pdf);
+
+document.getElementById("pdfResult").innerHTML=`
+<div class="result">
+PDF created successfully!<br>
+Pages: ${images.length}
+</div>
+<a class="button" href="${url}" download="toolnest-document.pdf">
+Download PDF
+</a>`;
+
+}catch(error){
+alert("Could not create PDF. Please try smaller images.");
+console.error(error);
+}finally{
+button.disabled=false;
+button.textContent="Convert to PDF";
+}
+}
+
+// PERCENTAGE CALCULATOR
+
+function calculatePercentage(){
+const p=Number(document.getElementById("percent").value);
+const n=Number(document.getElementById("number").value);
+
+if(document.getElementById("percent").value==="" ||
+document.getElementById("number").value==="" ||
+!Number.isFinite(p)||!Number.isFinite(n)){
+alert("Please enter valid numbers.");
+return;
+}
+
+const result=(p/100)*n;
+
+document.getElementById("percentageResult").innerHTML=`
+<div class="result">
+<strong>Result:</strong><br>
+${p}% of ${n} = <strong>${result.toLocaleString(undefined,{maximumFractionDigits:8})}</strong>
+</div>`;
+}
+</script>
+
+</body>
+</html>
